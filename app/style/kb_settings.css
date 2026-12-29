@@ -1,0 +1,31 @@
+html { font-size: 10px; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; color: #323232; font-family: sans-serif; font-size: 1.6rem; }
+#tabs { flex-shrink: 0; background: #320374; color: #fff; justify-content: space-between; text-align: center; }
+#page { flex: 1; overflow-y: auto; padding-bottom: 1rem; }
+section { display: none; }
+section.current { display: block; }
+.row { display: flex; align-items: center; box-sizing: border-box; min-height: 4rem; padding: 0.3rem 1rem; }
+label.row { justify-content: space-between; }
+label.stack { display: block; padding: 0.6rem 1rem; font-size: 1.4rem; }
+label.stack input, textarea { display: block; width: 100%; margin-top: 0.3rem; }
+input, textarea { box-sizing: border-box; padding: 0.5rem; border: 1px solid #999; border-radius: 0.3rem;
+  background: #fff; color: #000; font-size: 1.6rem; font-family: sans-serif; }
+label.row input[type=tel] { width: 7rem; text-align: right; }
+input[type=checkbox] { width: 2.2rem; height: 2.2rem; margin: 0; }
+textarea { width: calc(100% - 2rem); height: 14rem; margin: 0.6rem 1rem; font-size: 1.2rem; }
+textarea[hidden] { display: none; }
+button { display: block; box-sizing: border-box; width: calc(100% - 2rem); min-height: 3.4rem; margin: 0.6rem 1rem;
+  border: 1px solid #999; border-radius: 0.4rem; background: #eee; color: #323232; font-size: 1.6rem; }
+p { margin: 0.8rem 1rem; font-size: 1.3rem; line-height: 1.7rem; color: #555; }
+label.focus, #tabs:focus { outline: none; }
+label.focus, button:focus { background: #873eff; color: #fff; outline: none; }
+#tabs:focus { background: #873eff; }
+#status { flex-shrink: 0; padding: 0.5rem 1rem; background: #e6f4e6; color: #145214; font-size: 1.3rem;
+  max-height: 6rem; overflow: hidden; word-break: break-word; }
+#status:empty { display: none; }
+#status.error { background: #fbe3e3; color: #8c1111; }
+#keys { flex-shrink: 0; display: flex; align-items: center; height: 3rem; background: #cbcbcb; font-size: 1.4rem; font-weight: 600; }
+#keys span { flex: 1; padding: 0 0.5rem; }
+#keys span:nth-child(2) { text-align: center; text-transform: uppercase; }
+#keys span:nth-child(3) { text-align: right; }

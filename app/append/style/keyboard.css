@@ -1,0 +1,154 @@
+
+/* kaios2-enhancements: a pink suggestion bar means the patched keyboard is running. */
+#candidates { background: #f4d9e3 !important; border-top: 2px solid #d99ab2 !important; }
+#candidates .candidates-item { color: #3b1f2b !important; }
+#candidates .candidates-item.current { color: #ffffff !important; }
+
+/* emoji panel */
+#kb-recent, #kb-bar { display: none; box-sizing: border-box; width: 100%; background-color: var(--color-gs10); }
+#symbols-content.recent #kb-recent { display: flex; height: 4.6rem; padding: 0 0.6rem; }
+#symbols-content.bar #kb-bar { display: flex; height: 4.8rem; padding: 0 1rem; align-items: center;
+  background-color: #000; color: #fff; font-size: 1.8rem; white-space: nowrap; overflow: hidden; }
+#symbols-content.recent #symbols-header, #symbols-content.bar #symbols-header { display: none; }
+.kb-recent-item { flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+  margin: 0.4rem 0.1rem; border-radius: 1rem; font-size: 2.4rem; }
+.kb-recent-item.current { background-color: var(--color-purple); }
+#symbols-content.emoji .symbol { font-size: 2.8rem; }
+/* The text font has its own black ❤ and a few more; without this it wins. */
+#symbols-content.emoji .symbol, .kb-recent-item { font-family: "OpenMoji", sans-serif; }
+#symbols-content.emoji .symbol-area[data-symbol=""] > .symbol-frame { background-color: transparent; }
+#symbols-content.search .symbol-area::after { content: none; }
+#symbols-content.shortcuts .symbol-frame { width: 92%; border-radius: 0.8rem; padding: 0 0.3rem; overflow: hidden; }
+#symbols-content.shortcuts .symbol { font-size: 1.1rem; line-height: 1.3rem; font-weight: 400;
+  word-break: break-all; max-height: 3.9rem; overflow: hidden; }
+#symbols-content.shortcuts .symbol-area::after { top: 0; left: 0.6rem; font-size: 1.2rem; }
+#kb-bar .q { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#kb-bar u { text-decoration: none; border-bottom: 2px solid #c080ff; }
+#kb-bar .hint, #kb-bar .n { color: #aaa; font-size: 1.5rem; }
+#kb-bar .n { margin-left: 0.8rem; }
+#kb-bar .full { flex: 1; font-size: 1.4rem; line-height: 1.7rem; max-height: 3.4rem;
+  white-space: normal; word-break: break-all; overflow: hidden; }
+
+/* debounce marker (settings: Show marker) */
+html[data-kb-marker=on] #candidates { border-left: 10px solid #00ff66; }
+html[data-kb-marker=off] #candidates { border-left: 10px solid #ffd400; }
+
+/* copy and paste (text_picker.js) */
+#copy-paste {
+  display: none;
+  position: absolute;
+  top: var(--statusbar-height);
+  bottom: 0;
+  width: 100%;
+  z-index: 20;
+  outline: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: rgba(0, 0, 0, 0.85);
+  color: var(--color-gs90);
+  font-size: 1.7rem;
+}
+
+#copy-paste.show {
+  display: flex;
+}
+
+.cp-title {
+  flex-shrink: 0;
+  padding: 0.4rem 1rem;
+  color: var(--color-gs00);
+  font-weight: bold;
+}
+
+.cp-item {
+  padding: 0.8rem 1rem;
+  background-color: var(--color-gs00);
+}
+
+.cp-item.current {
+  background-color: #873eff;
+  color: #fff;
+}
+
+.cp-item.disabled {
+  opacity: 0.5;
+}
+
+.cp-body {
+  flex: 1;
+  overflow: hidden;
+  background-color: var(--color-gs00);
+}
+
+.cp-text {
+  position: relative;
+  margin: 0.6rem 1rem;
+  line-height: 2.4rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cp-mark {
+  position: absolute;
+  background-color: #873eff;
+  opacity: 0.35;
+}
+
+.cp-cursor {
+  position: absolute;
+  width: 0.2rem;
+  background-color: #873eff;
+}
+
+.cp-keys {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: var(--softkeybar-height);
+  background-color: var(--color-gs20);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.cp-keys > span {
+  box-sizing: border-box;
+  flex: 1 1 33%;
+  padding: 0 0.5rem;
+  text-align: center;
+}
+
+.cp-keys > span:first-child {
+  text-align: left;
+}
+
+.cp-keys > span:nth-child(2) {
+  font-size: 1.6rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.cp-keys > span:last-child {
+  text-align: right;
+}
+
+#kb-toast { display: none; position: absolute; z-index: 21; left: 0; right: 0; top: var(--statusbar-height, 2.6rem);
+  padding: 0.8rem; background-color: #323232; color: #fff; font-size: 1.7rem; text-align: center; }
+#kb-toast.show { display: block; }
+
+/* voice typing */
+#voice-overlay{position:absolute;left:0;right:0;top:var(--statusbar-height,2.6rem);bottom:0;z-index:1000;display:none;flex-direction:column;background:rgba(0,0,0,.92);color:#fff;font-family:sans-serif}
+#voice-overlay.show{display:flex}
+#voice-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.2rem;text-align:center}
+#voice-mic{width:7rem;height:7rem;border-radius:50%;border:.3rem solid #d98aa8;position:relative;overflow:hidden;margin-bottom:1.2rem}
+#voice-level{position:absolute;left:0;right:0;bottom:0;height:0;background:#d98aa8;transition:height 80ms linear}
+#voice-overlay[data-state=sending] #voice-mic{animation:voice-pulse 1s ease-in-out infinite alternate}
+@keyframes voice-pulse{from{opacity:.35}
+to{opacity:1}
+}
+#voice-overlay[data-state=popup] #voice-mic{display:none}
+#voice-title{font-size:2rem;font-weight:600;margin-bottom:.6rem}
+#voice-text{font-size:1.5rem;line-height:1.35;color:#ddd;word-break:break-word}
+#voice-keys{height:var(--softkeybar-height,3rem);display:flex;align-items:center;background:#222;font-size:1.4rem;font-weight:600}
+#voice-keys span{flex:1;padding:0 .5rem}
+#voice-keys span:nth-child(2){text-align:center;font-size:1.6rem;text-transform:uppercase}
+#voice-keys span:nth-child(3){text-align:right}

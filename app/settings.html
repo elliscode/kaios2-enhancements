@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1">
+  <title>Keyboard settings</title>
+  <link rel="stylesheet" type="text/css" href="style/kb_settings.css">
+  <script defer src="js/predict_core.js"></script>
+  <script defer src="js/kb_config.js"></script>
+  <script defer src="js/emoji_core.js"></script>
+  <script defer src="js/voice_typing.js"></script>
+  <script defer src="js/settings.js"></script>
+</head>
+<body>
+  <div id="tabs" class="row" tabindex="0"><span>◀</span><b id="tab-name"></b><span>▶</span></div>
+  <div id="page">
+    <section data-tab="Typing">
+      <p>A second press of the same key within this many ms is dropped.</p>
+      <label class="row">Enabled<input type="checkbox" id="enabled"></label>
+      <label class="row">Predictive (T9)<input type="tel" id="COOLDOWN_T9"></label>
+      <label class="row">Abc<input type="tel" id="COOLDOWN_Abc"></label>
+      <label class="row">abc<input type="tel" id="COOLDOWN_abc"></label>
+      <label class="row">ABC<input type="tel" id="COOLDOWN_ABC"></label>
+      <label class="row">123<input type="tel" id="COOLDOWN_123"></label>
+      <label class="row">Select key<input type="tel" id="SELECT_COOLDOWN"></label>
+      <button id="ty-defaults">Defaults</button>
+      <button id="ty-100">100 ms</button>
+      <button id="ty-1000">1 second</button>
+      <p>Counted from letting go of the key (0 = off). Between the hard and soft gap, a press shorter than the short hold is dropped.</p>
+      <label class="row">Hard gap<input type="tel" id="GAP_HARD"></label>
+      <label class="row">Soft gap<input type="tel" id="GAP_SOFT"></label>
+      <label class="row">Short hold<input type="tel" id="HOLD_SHORT"></label>
+      <label class="row">Show marker<input type="checkbox" id="showMarker"></label>
+      <label class="row">Debug log<input type="checkbox" id="debug"></label>
+    </section>
+    <section data-tab="Rules">
+      <p>Predictive mode only: puts your words first in the list.</p>
+      <label class="row">Enabled<input type="checkbox" id="pr-enabled"></label>
+      <p id="pr-count"></p>
+      <label class="stack">Load from address<input type="url" id="pr-url"></label>
+      <button id="pr-load">Load</button>
+      <button id="pr-defaults">Built-in rules</button>
+      <button id="pr-edit">Edit as JSON</button>
+      <textarea id="pr-json" hidden></textarea>
+    </section>
+    <section data-tab="Shortcuts">
+      <p>Whole texts to insert: press *, left soft key, then right soft key 3 times. Line 1 is key 1, then up to 9, *, 0, #.</p>
+      <div id="sc-list"></div>
+    </section>
+    <section data-tab="Voice">
+      <p>Press Call in a text field and speak, up to 60 s.</p>
+      <p id="vt-state"></p>
+      <label class="stack">Phone number (10 digits)<input type="tel" id="vt-phone"></label>
+      <button id="vt-send">Text me a code</button>
+      <label class="stack">Code<input type="tel" id="vt-code"></label>
+      <button id="vt-login">Log in</button>
+      <button id="vt-check">Check login</button>
+      <button id="vt-logout">Log out</button>
+      <label class="stack">Voice server (empty = default)<input type="url" id="vt-server"></label>
+      <p>The default server is the author's own and is private. Changing the server logs you out.</p>
+    </section>
+  </div>
+  <div id="status"></div>
+  <div id="keys"><span>Save</span><span id="key-ok"></span><span>Next tab</span></div>
+</body>
+</html>
