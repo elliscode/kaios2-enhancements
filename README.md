@@ -62,6 +62,10 @@ of the home screen app and its keys never reach the keyboard, so this is a
 separate package (`launcher` below). It uses the keyboard's 123 cooldown, 125 ms
 until you change it.
 
+<p>
+  <picture><img src="docs/screenshots/dialer.png" alt="A number typed in the dialer"></picture>
+</p>
+
 ### Home screen keys and side menu
 
 In the settings, on the Home tab (needs the `launcher` package):
@@ -74,6 +78,14 @@ In the settings, on the Home tab (needs the `launcher` package):
   takes its apps out of All apps; your own list doesn't, so nothing goes missing.
 
 Changes apply right away. **All stock**, then Save, undoes them.
+
+<p>
+  <picture><img src="docs/screenshots/home-screen.png" alt="Home screen with Camera on the right soft key"></picture>
+  <picture><img src="docs/screenshots/side-menu.png" alt="Side menu with five chosen apps: Camera, Clock, Maps, Store and Settings"></picture>
+  <picture><img src="docs/screenshots/settings-home-keys.png" alt="Home tab: what the arrow keys and the right soft key open"></picture>
+  <picture><img src="docs/screenshots/settings-home-pick.png" alt="Choosing an app from the list"></picture>
+  <picture><img src="docs/screenshots/settings-side-menu.png" alt="Home tab: the apps in the side menu"></picture>
+</p>
 
 ### Settings
 
