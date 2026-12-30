@@ -113,6 +113,43 @@ next tab, the left one saves.
 - The voice server must allow the origin `app://keyboard.gaiamobile.org`
   (`VOICE_ORIGINS` on the author's server).
 
+## Known problem: the KaiStore never loads
+
+The stock Store (2.4.5) stays on "Loading..." forever, with or without a SIM.
+Nothing here changes that; this is what was found on 2026-12-29.
+
+**Cause:** the Store sends the phone's model code (CURef), `4052R-EAAQUS3-R`, and
+KaiOS's server refuses it. `GET https://api.kaiostech.com/v3.0/apps` answers:
+
+```json
+{"code":400,"id":"invalid_parameter_value","cause":"Invalid CURef provided."}
+```
+
+The Store's request code only handles a 401. Any other error is dropped, so there
+is no message and nothing in `logcat`. WiFi, the clock, TLS and the login token
+are all fine. Why the code is refused isn't known.
+
+**What was tried, then removed:**
+
+- A patched Store sending `4044O-2BAQUS1-R`, the code in the phone's default
+  settings (`deviceinfo.cu` in `/system/b2g/defaults/settings.json`). The server
+  accepted it, and the Store showed its 1,748 apps after about 25 seconds.
+- Installing Wikipedia from it still failed with an install error. The Store only
+  shows the list; Gecko's installer (`Webapps.jsm`) does the download and sends
+  the code itself, in a `Kai-Device-Info` header. That is the likely reason, not
+  a confirmed one.
+
+**Not tried:** changing the code for the whole phone. Gecko reads it from the pref
+`device.commercial.ref` in `/data/b2g/mozilla/*.default/prefs.js` (edit it only
+while b2g is stopped). KaiOS's other services, ads and analytics would then see
+the other model too.
+
+**To see the Store's errors:** b2g hides certified apps from the debugger. Stop
+b2g, add `user_pref("devtools.debugger.forbid-certified-apps", false);` to
+`prefs.js`, start b2g, and remove the line the same way afterwards. The stock
+Store runs from `/data/local/webapps/kaios-plus.kaiostech.com/`, not `/system`,
+so `tools/phone.sh rollback` as written would delete it: don't add it there as is.
+
 ## Build and install
 
 Needs a rooted `adb shell`, and the phone's stock keyboard in
