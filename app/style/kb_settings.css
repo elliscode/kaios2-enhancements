@@ -29,3 +29,11 @@ label.focus, button:focus { background: #873eff; color: #fff; outline: none; }
 #keys span { flex: 1; padding: 0 0.5rem; }
 #keys span:nth-child(2) { text-align: center; text-transform: uppercase; }
 #keys span:nth-child(3) { text-align: right; }
+button.choice { min-height: 4.6rem; padding: 0.3rem 1rem; text-align: left; }
+button.choice span { display: block; font-size: 1.2rem; }
+button.choice b, #picker button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button.choice b { display: block; }
+#picker { flex: 1; overflow-y: auto; }
+#picker[hidden], [hidden] { display: none; }
+#picker button { width: 100%; min-height: 3.6rem; margin: 0; padding: 0 1rem; border: 0; border-radius: 0; background: none; text-align: left; }
+#picker button:focus { background: #873eff; }

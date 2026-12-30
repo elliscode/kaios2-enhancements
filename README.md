@@ -2,6 +2,8 @@
 
 A patched build of the stock keyboard, ported from `kaios3-enhancements`:
 debounce, prediction rules, emoji, shortcuts, copy and paste, and voice typing.
+Plus an optional patch to the home screen: the same debounce in the dialer, and
+your own arrow keys, right soft key and side menu.
 
 ## Features
 
@@ -53,6 +55,26 @@ Press Call in a text field. It needs a login first, on the settings page.
   <picture><img src="docs/screenshots/voice-typing.png" alt="Voice typing asking for a login first"></picture>
 </p>
 
+### Dialer debounce
+
+A bouncing key can't enter a digit twice in the dialer either. The dialer is part
+of the home screen app and its keys never reach the keyboard, so this is a
+separate package (`launcher` below). It uses the keyboard's 123 cooldown, 125 ms
+until you change it.
+
+### Home screen keys and side menu
+
+In the settings, on the Home tab (needs the `launcher` package):
+
+- **Arrow keys:** each one can open an app, a web page, the side menu, quick
+  settings or Notices, or do nothing.
+- **Right soft key** (stock: Contacts): the same choices except Notices, where
+  this key means Clear all. Its label changes too.
+- **Side menu** (stock: the Left key): pick its apps, up to 5. The stock menu
+  takes its apps out of All apps; your own list doesn't, so nothing goes missing.
+
+Changes apply right away. **All stock**, then Save, undoes them.
+
 ### Settings
 
 Hold `*` in a text field, then Keyboard settings. The right soft key goes to the
@@ -71,8 +93,11 @@ next tab, the left one saves.
 - Copy and paste needs no patched System app. The clipboard is the keyboard's
   own and is forgotten at a restart. Copying text that isn't in a text field
   isn't possible (on KaiOS 3 the System app does that).
-- The settings page has only keyboard settings.
+- The settings page has only keyboard and home screen settings.
 - Shortcuts start empty.
+- Not needed here: the volume keys already do nothing with the lid closed, the
+  sent-message sound is already in Settings, and the call screen fix is for a
+  service KaiOS 2 doesn't have.
 - The voice server must allow the origin `app://keyboard.gaiamobile.org`
   (`VOICE_ORIGINS` on the author's server).
 
@@ -80,12 +105,19 @@ next tab, the left one saves.
 
 Needs a rooted `adb shell`, and the phone's stock keyboard in
 `vendor/stock/keyboard.gaiamobile.org/` (not in the repo: it's KaiOS's code,
-and so is most of `build/`).
+and so is most of `build/`). The home screen is optional; its stock package goes
+in `vendor/stock/launcher.gaiamobile.org/`:
+
+```sh
+mkdir -p vendor/stock/launcher.gaiamobile.org
+adb pull /system/b2g/webapps/launcher.gaiamobile.org/application.zip vendor/stock/launcher.gaiamobile.org/
+```
 
 ```sh
 python3 tools/build.py
 node --test tools/test_keyboard.mjs
 node tools/test_browser.mjs    # needs Chrome
+node --test tools/test_launcher.mjs
 tools/phone.sh try        # test it; a reboot undoes it
 tools/phone.sh install    # keep it
 tools/phone.sh status
@@ -94,6 +126,12 @@ tools/phone.sh rollback   # back to stock
 
 `try` leaves out the microphone permission and the settings page, which come
 with `install`. Root is lost at a reboot; the installed keyboard isn't.
+
+Add `launcher` to any `phone.sh` line for the home screen
+(`tools/phone.sh try launcher`). Always `try` that one first: if an installed
+home screen doesn't start, `rollback launcher` needs root again. In the dialer,
+type a number with a real double digit; `adb logcat | grep ldebounce` shows what
+was dropped.
 
 `profiles/` has the defaults. What you save on the settings page wins over them.
 
@@ -111,6 +149,13 @@ with `install`. Root is lost at a reboot; the installed keyboard isn't.
 - Symbols, T9Mode and Keypad each listen for keys on the input context.
   `app/js/key_layers.js` listens ahead of all three and offers each key to
   debounce, voice typing and copy/paste first.
+- `launcher/dial_debounce.js` goes in front of the home screen's
+  `dist/app.bundle.js`, with one edit in the dialer's key handler. The settings
+  page passes it the 123 cooldown in the system setting
+  `dialer.debounce.cooldown` (0 when debounce is off).
+- `launcher/home_keys.js` goes in there too. The Home tab writes the system
+  settings `homekey.action.*` and `homekey.sidemenu`; the home screen publishes
+  the apps to choose from in `homekey.apps`.
 - The manifest's `launch_path` is the settings page. The keyboard itself is
   loaded from the manifest's `inputs`.
 - Certified apps can't use inline styles or scripts: CSS goes in

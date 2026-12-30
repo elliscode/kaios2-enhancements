@@ -34,7 +34,17 @@
       else if (/^\d+$/.test(t)) v[f] = parseInt(t, 10);
       else bad = bad || el.parentNode.textContent.trim() + ": enter a whole number";
     });
-    return bad || Cfg.saveDebounce(v);
+    bad = bad || Cfg.saveDebounce(v);
+    if (!bad) syncDialer();
+    return bad;
+  }
+  // The dialer (our home screen build, launcher/dial_debounce.js) can't read our
+  // localStorage, so it gets the 123 cooldown as a system setting.
+  function syncDialer() {
+    try {
+      navigator.mozSettings.createLock().set({
+        "dialer.debounce.cooldown": Cfg.debounce.enabled ? Cfg.debounce.COOLDOWN_123 : 0 });
+    } catch (e) { console.warn("[settings] dialer cooldown not written: " + e); }
   }
 
   // ------------------------------------------------------------ rules
@@ -169,14 +179,143 @@
     say("Logged out.");
   }
 
+  // ------------------------------------------------------------ home screen
+  // Read by launcher/home_keys.js, which also publishes homekey.apps.
+  var HKEYS = ["up", "down", "left", "right", "softright"], KEY = "homekey.action.", SLOTS = 5;
+  var STOCK = { up: "Quick settings", down: "Camera", left: "Side menu", right: "Messages", softright: "Contacts" };
+  var HNAMES = { up: "Up", down: "Down", left: "Left", right: "Right", softright: "Right soft key" };
+  var home = { apps: [], side: [] }, arrow = {}, slots = [];
+  function appName(uid) {
+    var a = home.apps.filter(function (x) { return x.uid === uid; })[0];
+    return a ? a.name : "Not installed";
+  }
+  function arrowChoices(n) {
+    // No Notices on the soft key: there it means Clear all, so a bounce would clear them.
+    return [["default", "Stock: " + STOCK[n]], ["none", "Nothing"], ["sidemenu", "Side menu"], ["quicksettings", "Quick settings"]]
+      .concat(n === "softright" ? [] : [["notices", "Notices"]], [["url:", "Web page…"]])
+      .concat(home.apps.map(function (a) { return ["app:" + a.uid, a.name]; }));
+  }
+  function choice(label, value, open) {
+    var b = document.createElement("button"), s = document.createElement("span"), v = document.createElement("b");
+    b.className = "choice";
+    s.textContent = label;
+    v.textContent = value;
+    b.appendChild(s);
+    b.appendChild(v);
+    b.addEventListener("click", open);
+    return b;
+  }
+  // Redraws the rows; the row with the focus keeps it.
+  function showHome() {
+    var rows = [].slice.call(document.querySelectorAll("#hk-all .choice")), at = rows.indexOf(document.activeElement);
+    $("hk-keys").textContent = $("hk-side").textContent = "";
+    HKEYS.forEach(function (n) {
+      var v = arrow[n], url = v.slice(0, 4) === "url:", list = arrowChoices(n);
+      var hit = list.filter(function (c) { return c[0] === (url ? "url:" : v); })[0];
+      $("hk-keys").appendChild(choice(HNAMES[n], hit ? hit[1] : "Not installed", function () {
+        pick(list, url ? "url:" : v, function (got) { arrow[n] = got === "url:" && url ? v : got; });
+      }));
+      if (!url) return;
+      var label = document.createElement("label"), input = document.createElement("input");
+      label.className = "stack";
+      label.textContent = "Address";
+      input.type = "url";
+      input.id = "hk-url-" + n;
+      input.value = v.slice(4) || "https://";
+      input.addEventListener("input", function () { arrow[n] = "url:" + input.value.trim(); });
+      label.appendChild(input);
+      $("hk-keys").appendChild(label);
+    });
+    slots.forEach(function (uid, i) {
+      var list = [["", "Empty"]].concat(home.apps.map(function (a) { return [a.uid, a.name]; }));
+      $("hk-side").appendChild(choice("App " + (i + 1), uid ? appName(uid) : "Empty", function () {
+        pick(list, uid, function (got) { slots[i] = got; });
+      }));
+    });
+    rows = document.querySelectorAll("#hk-all .choice");
+    if (at >= 0 && rows[at]) focus(rows[at]);
+  }
+  function setSlots(list) { slots = []; for (var i = 0; i < SLOTS; i++) slots.push(list[i] || ""); }
+  function loadHome() {
+    if (!navigator.mozSettings) return;
+    var names = ["homekey.apps", "homekey.sidemenu"].concat(HKEYS.map(function (n) { return KEY + n; })), v = {}, left = names.length;
+    var lock = navigator.mozSettings.createLock();
+    names.forEach(function (n) {
+      var r = lock.get(n);
+      r.onsuccess = r.onerror = function (e) {
+        v[n] = e.target.result && e.target.result[n];
+        if (--left) return;
+        var side = null;
+        try { home = JSON.parse(v["homekey.apps"]); } catch (x) {}
+        try { side = JSON.parse(v["homekey.sidemenu"]); } catch (x) {}
+        if (!home || !home.apps || !home.apps.length) return;
+        HKEYS.forEach(function (a) { arrow[a] = typeof v[KEY + a] === "string" ? v[KEY + a] : "default"; });
+        setSlots(Array.isArray(side) ? side : home.side);
+        $("hk-missing").hidden = true;
+        $("hk-all").hidden = false;
+        showHome();
+      };
+    });
+  }
+  function saveHome() {
+    if ($("hk-all").hidden) return "no patched home screen";
+    var set = {}, side = slots.filter(Boolean), bad = null;
+    HKEYS.forEach(function (n) {
+      if (/^url:/.test(arrow[n]) && !/^url:https?:\/\/[^\s\/]\S*$/.test(arrow[n])) bad = bad || HNAMES[n] + ": enter a full address, like https://example.com";
+      set[KEY + n] = arrow[n];
+    });
+    if (bad) return bad;
+    if (!side.length) return "pick at least one app for the side menu";
+    if (side.some(function (u, i) { return side.indexOf(u) !== i; })) return "the same app is in the side menu twice";
+    set["homekey.sidemenu"] = JSON.stringify(side) === JSON.stringify(home.side) ? "default" : JSON.stringify(side);
+    try {
+      navigator.mozSettings.createLock().set(set).onerror = function () { dirty.Home = true; say("Not saved: the phone refused it.", true); };
+    } catch (e) { return String(e && e.message || e); }
+    setSlots(side);
+    showHome();
+    return null;
+  }
+
+  // A full-page list to choose from. Back or the left soft key cancels.
+  var picking = null;
+  function pick(list, now, done) {
+    picking = { back: [].indexOf.call(document.querySelectorAll("#hk-all .choice"), document.activeElement) };
+    $("picker").textContent = "";
+    var first = null;
+    list.forEach(function (c) {
+      var b = document.createElement("button");
+      b.textContent = c[1];
+      b.addEventListener("click", function () { done(c[0]); changed(); closePicker(); });
+      $("picker").appendChild(b);
+      if (c[0] === now) first = b;
+    });
+    say("");
+    $("page").hidden = true;
+    $("picker").hidden = false;
+    $("key-left").textContent = "Cancel";
+    $("key-right").textContent = "";
+    focus(first || $("picker").firstChild);
+  }
+  function closePicker() {
+    var row = picking.back;
+    picking = null;
+    $("picker").hidden = true;
+    $("page").hidden = false;
+    $("key-left").textContent = "Save";
+    $("key-right").textContent = "Next tab";
+    showHome();
+    focus(document.querySelectorAll("#hk-all .choice")[Math.max(row, 0)]);
+  }
+
   // ------------------------------------------------------------ page
   var sections = [].slice.call(document.querySelectorAll("section")), tab = 0, dirty = {}, leaving = false;
-  var SAVE = { Typing: saveTyping, Rules: saveRules, Shortcuts: saveShortcuts, Voice: saveVoice };
+  var SAVE = { Typing: saveTyping, Rules: saveRules, Home: saveHome, Shortcuts: saveShortcuts, Voice: saveVoice };
   function name() { return sections[tab].dataset.tab; }
   function changed() { dirty[name()] = true; leaving = false; }
   function stops() {
+    if (picking) return [].slice.call($("picker").children);
     return [$("tabs")].concat([].filter.call(sections[tab].querySelectorAll("input,button,textarea"),
-      function (e) { return !e.hidden; }));
+      function (e) { return !e.hidden && e.offsetParent; }));
   }
   function focus(el) {
     var old = document.querySelector("label.focus");
@@ -189,7 +328,7 @@
     }
     var row = el.parentNode.tagName === "LABEL" ? el.parentNode : el;
     if (row !== el) row.classList.add("focus");
-    var page = $("page"), p = page.getBoundingClientRect(), r = row.getBoundingClientRect();
+    var page = $(picking ? "picker" : "page"), p = page.getBoundingClientRect(), r = row.getBoundingClientRect();
     if (el === $("tabs")) page.scrollTop = 0;
     else if (r.bottom > p.bottom - 10) page.scrollTop += r.bottom - p.bottom + 10;
     else if (r.top < p.top + 40) page.scrollTop -= p.top + 40 - r.top; // and the hint above it
@@ -212,6 +351,11 @@
   window.addEventListener("keydown", function (e) {
     var el = document.activeElement, all = stops(), i = all.indexOf(el), key = e.key;
     var inArea = el.tagName === "TEXTAREA";
+    if (picking && /^(Backspace|SoftLeft|SoftRight)$/.test(key)) {
+      if (key !== "SoftRight" && !e.repeat) closePicker();
+      e.preventDefault();
+      return;
+    }
     if (key === "ArrowDown" || key === "ArrowUp") {
       var d = key === "ArrowDown" ? 1 : -1;
       if (inArea && (d > 0 ? el.selectionEnd < el.value.length : el.selectionStart > 0)) return;
@@ -238,18 +382,26 @@
   document.addEventListener("input", changed);
 
   var CLICK = { "ty-defaults": function () { cooldowns(0); }, "ty-100": function () { cooldowns(100); },
-    "ty-1000": function () { cooldowns(1000); }, "pr-load": function () { loadRules(3); },
+    "ty-1000": function () { cooldowns(1000); }, "hk-stock": function () {
+      HKEYS.forEach(function (n) { arrow[n] = "default"; });
+      setSlots(home.side);
+      showHome();
+      changed();
+      say("Press Save to use the stock actions.");
+    }, "pr-load": function () { loadRules(3); },
     "pr-defaults": function () { rules = PredictCore.DEFAULTS.rules; showRules(); changed(); say("Press Save to use the built-in rules."); },
     "pr-edit": function () { $("pr-json").hidden = false; showRules(); focus($("pr-json")); },
     "vt-send": sendCode, "vt-login": login, "vt-check": check, "vt-logout": logout };
   Object.keys(CLICK).forEach(function (id) { $(id).addEventListener("click", CLICK[id]); });
 
   showTyping(Cfg.debounce);
+  syncDialer();
   $("pr-enabled").checked = Cfg.predict.enabled;
   $("pr-url").value = localStorage.getItem(URL_KEY) || RULES_URL;
   $("vt-phone").value = localStorage.getItem(PHONE_KEY) || "";
   showRules();
   showShortcuts();
   showVoice();
+  loadHome();
   showTab(0);
 })();

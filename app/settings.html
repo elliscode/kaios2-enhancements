@@ -21,7 +21,7 @@
       <label class="row">Abc<input type="tel" id="COOLDOWN_Abc"></label>
       <label class="row">abc<input type="tel" id="COOLDOWN_abc"></label>
       <label class="row">ABC<input type="tel" id="COOLDOWN_ABC"></label>
-      <label class="row">123<input type="tel" id="COOLDOWN_123"></label>
+      <label class="row">123 (and dialer)<input type="tel" id="COOLDOWN_123"></label>
       <label class="row">Select key<input type="tel" id="SELECT_COOLDOWN"></label>
       <button id="ty-defaults">Defaults</button>
       <button id="ty-100">100 ms</button>
@@ -59,8 +59,19 @@
       <label class="stack">Voice server (empty = default)<input type="url" id="vt-server"></label>
       <p>The default server is the author's own and is private. Changing the server logs you out.</p>
     </section>
+    <section data-tab="Home">
+      <p id="hk-missing">This tab needs the patched home screen (tools/phone.sh install launcher).</p>
+      <div id="hk-all" hidden>
+        <p>Home screen keys, pressed briefly.</p>
+        <div id="hk-keys"></div>
+        <p>Side menu, top to bottom. It opens with the third app selected.</p>
+        <div id="hk-side"></div>
+        <button id="hk-stock">All stock</button>
+      </div>
+    </section>
   </div>
+  <div id="picker" hidden></div>
   <div id="status"></div>
-  <div id="keys"><span>Save</span><span id="key-ok"></span><span>Next tab</span></div>
+  <div id="keys"><span id="key-left">Save</span><span id="key-ok"></span><span id="key-right">Next tab</span></div>
 </body>
 </html>
